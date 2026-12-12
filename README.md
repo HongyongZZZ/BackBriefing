@@ -1,6 +1,6 @@
 # Less Effort, More Gains: Back-Briefing for Efficient Human–AI Collaboration
 
-[![AAAI 2027 · Main Technical Track](https://img.shields.io/badge/AAAI_2027-Main_Technical_Track-2563eb)](https://xmudeeplit.github.io/post/34/)
+<!-- [![AAAI 2027 · Main Technical Track](https://img.shields.io/badge/AAAI_2027-Main_Technical_Track-2563eb)](https://xmudeeplit.github.io/post/34/) -->
 
 This repository contains the evaluation and training code for Back-Briefing, a method for reducing reading effort in multi-turn human–AI collaboration.
 
