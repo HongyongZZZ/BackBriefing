@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Llama-3.1-8B-DPO-Medium-60",
+    "label": "Llama 3.1 8B · DPO Writing",
+    "api_base": "http://127.0.0.1:8023/v1",
+    "modes": ["brief"],
+    "profile": "writing"
+  },
+  {
+    "name": "Llama-3.1-8B-DPO-BigCodeBench-21",
+    "label": "Llama 3.1 8B · DPO Coding",
+    "api_base": "http://127.0.0.1:8024/v1",
+    "modes": ["brief"],
+    "profile": "code"
+  },
+  {
+    "name": "Llama-3.1-8B-Instruct",
+    "label": "Llama 3.1 8B · Instruct",
+    "api_base": "http://127.0.0.1:8022/v1",
+    "modes": ["base", "proactive", "brief"]
+  }
+]

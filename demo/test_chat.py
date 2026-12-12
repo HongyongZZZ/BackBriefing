@@ -1,5 +1,6 @@
 import json
 import unittest
+from tempfile import NamedTemporaryFile
 from unittest.mock import patch
 from contextlib import ExitStack
 
@@ -99,7 +100,8 @@ class ChatTests(unittest.TestCase):
             base_url="http://test/v1", transport=httpx.MockTransport(handler)
         )
         self.addCleanup(self.client.portal.call, client.aclose)
-        app.state.model = VllmModel(client, "test-llama")
+        spec, _ = app.state.models["mock"]
+        app.state.models["mock"] = (spec, VllmModel(client, "test-llama"))
 
     def test_vllm_contract_and_context(self):
         body = request("brief", EXAMPLES[0]["prompt"])
@@ -123,3 +125,69 @@ class ChatTests(unittest.TestCase):
         self.use_model(respond)
         reply = self.client.post("/api/chat", json=body).json()
         self.assertEqual(reply["task_brief"]["checks"], EXAMPLES[0]["checks"])
+
+
+class ModelSelectionTests(unittest.TestCase):
+    def setUp(self):
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        config_file = stack.enter_context(NamedTemporaryFile(mode="w"))
+        json.dump([
+            {"name": "writing", "api_base": "http://test:8023/v1",
+             "modes": ["brief"], "profile": "writing"},
+            {"name": "coding", "api_base": "http://test:8024/v1",
+             "modes": ["brief"], "profile": "code"},
+            {"name": "base", "api_base": "http://test:8022/v1",
+             "modes": ["base", "proactive", "brief"]},
+        ], config_file)
+        config_file.flush()
+        stack.enter_context(patch.dict(
+            "os.environ", DEMO_BACKEND="vllm", DEMO_MODELS_FILE=config_file.name
+        ))
+        self.calls = []
+
+        async def respond(client, path, json):
+            self.calls.append((client.base_url.port, json))
+            return httpx.Response(
+                200, request=httpx.Request("POST", client.base_url),
+                json={"choices": [{"message": {"content": "ok"}}]},
+            )
+
+        stack.enter_context(patch.object(httpx.AsyncClient, "post", respond))
+        self.client = stack.enter_context(TestClient(app))
+        config = self.client.get("/api/config").json()
+        self.assertFalse(config["mock"])
+        self.writing, self.code, self.base = config["models"]
+        self.assertEqual(config["model"], self.writing["name"])
+        for spec in config["models"]:
+            self.assertNotIn("api_base", spec)
+
+    def test_selects_server_and_prompt(self):
+        for spec, port, fragment in [
+            (self.writing, 8023, "writing-facing"),
+            (self.code, 8024, "code-generation"),
+            (self.base, 8022, "writing-facing"),
+        ]:
+            body = request("brief")
+            del body["profile"]
+            body["model"] = spec["name"]
+            self.assertEqual(self.client.post("/api/chat", json=body).status_code, 200)
+            actual_port, data = self.calls[-1]
+            self.assertEqual(actual_port, port)
+            self.assertEqual(data["model"], spec["name"])
+            self.assertIn(fragment, data["messages"][0]["content"])
+        for mode in ("base", "proactive"):
+            body = dict(request(mode), model=self.base["name"])
+            self.assertEqual(self.client.post("/api/chat", json=body).status_code, 200)
+
+    def test_rejects_invalid_combinations_before_inference(self):
+        invalid = [request("brief"), dict(request("brief"), model="unknown")]
+        for spec, wrong in [(self.writing, "code"), (self.code, "writing")]:
+            self.assertEqual(spec["modes"], ["brief"])
+            invalid.append(dict(request("brief", profile=wrong), model=spec["name"]))
+            for mode in ("base", "proactive"):
+                invalid.append(dict(request(mode, profile=spec["profile"]), model=spec["name"]))
+        for body in invalid:
+            with self.subTest(body=body):
+                self.assertEqual(self.client.post("/api/chat", json=body).status_code, 422)
+        self.assertFalse(self.calls)

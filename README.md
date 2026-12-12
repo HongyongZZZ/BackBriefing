@@ -14,7 +14,7 @@ In multi-turn writing and coding tasks, users often read an entire response just
 
 ## 🎮 Demo
 
-Compare **Direct Answering**, **Proactive Questioning**, and **Back-Briefing** on the same request. In the example below, you can review the Task Brief for an article about Xiamen University before selecting **View full response** to read the draft.
+Choose a model and one of its supported interaction modes. In the example below, you can review the Task Brief for an article about Xiamen University before selecting **View full response** to read the draft.
 
 [![Back-Briefing chat showing the Task Brief for a 500-word article about Xiamen University](images/demo.png)](images/demo.png)
 
@@ -37,6 +37,8 @@ python -m pip install -r demo/requirements.txt
 DEMO_BACKEND=vllm ASSISTANT_MODEL_NAME=Llama-3.1-8B-Instruct \
   python -m uvicorn demo.app:app --host 127.0.0.1 --port 7863
 ```
+
+For a model picker, start each vLLM server, edit [models.json](demo/models.json), and replace `ASSISTANT_MODEL_NAME=...` with `DEMO_MODELS_FILE=demo/models.json`. The first model is selected by default. Set `modes` to limit each model’s interaction modes and `profile` to lock it to writing or coding.
 
 Open [the demo](http://127.0.0.1:7863/). For remote access, forward port `7863` over SSH.
 

@@ -24,9 +24,14 @@ class Message(BaseModel):
     content: str = Field(min_length=1, max_length=32000)
 
 
+Mode = Literal["base", "proactive", "brief"]
+Profile = Literal["writing", "code"]
+
+
 class ChatRequest(BaseModel):
-    mode: Literal["base", "proactive", "brief"]
-    profile: Literal["writing", "code"] = "writing"
+    model: str | None = None
+    mode: Mode
+    profile: Profile = "writing"
     messages: list[Message] = Field(min_length=1, max_length=61)
 
     @model_validator(mode="after")

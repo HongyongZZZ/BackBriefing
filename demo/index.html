@@ -23,17 +23,18 @@
 <main>
   <header>
     <button class="icon" id="open" aria-label="Open sidebar"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h14M3 17h18"/></svg></button>
-    <div class="modes" role="group" aria-label="Interaction mode">
+    <select id="model" aria-label="Assistant model" hidden></select>
+    <div class="modes" hidden role="group" aria-label="Interaction mode">
       <button data-mode="base"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h8l-1 8L21 9h-9z"/></svg><span>Direct<span class="long"> Answering</span></span></button>
       <button data-mode="proactive"><svg viewBox="0 0 24 24"><path d="M21 11.5a9 9 0 0 1-13 8L3 21l1.5-5A9 9 0 1 1 21 11.5Z"/><path d="M10 9a2.1 2.1 0 1 1 3 2c-1 .6-1 1-1 1.5M12 16h.01"/></svg><span>Proactive<span class="long"> Questioning</span></span></button>
       <button data-mode="brief"><svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span>Back-Briefing</span></button>
     </div>
     <button id="help" aria-label="About modes" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5M12 7.5v.1"/></svg><span>About modes</span></button>
     <div id="guide" class="pop" hidden>
-      <p><b>Direct Answering</b><br>Get the full response right away.</p>
-      <p><b>Proactive Questioning</b><br>Answer a clarifying question before the assistant drafts a response.</p>
-      <p><b>Back-Briefing</b><br>Read a short task brief, then open the full response if you need it.</p>
-      <p>All three modes start with your first message. Your browser keeps follow-ups separate for each mode.</p>
+      <p data-guide="base"><b>Direct Answering</b><br>Get the full response right away.</p>
+      <p data-guide="proactive"><b>Proactive Questioning</b><br>Answer a clarifying question before the assistant drafts a response.</p>
+      <p data-guide="brief"><b>Back-Briefing</b><br>Read a short task brief, then open the full response if you need it.</p>
+      <p id="mode-history">Each mode starts with your first message. Your browser keeps follow-ups separate for each mode.</p>
     </div>
   </header>
   <div id="scroll"><article aria-live="polite"></article></div>
@@ -53,7 +54,7 @@
 
 <dialog id="delete-chat" aria-labelledby="delete-title" aria-describedby="delete-description">
   <h2 id="delete-title">Delete chat?</h2>
-  <p id="delete-description">This will permanently delete “<strong></strong>” and its history in all three modes from this browser.</p>
+  <p id="delete-description">This will permanently delete “<strong></strong>” and its history from this browser.</p>
   <div>
     <button id="cancel-delete" autofocus>Cancel</button>
     <button id="confirm-delete">Delete</button>

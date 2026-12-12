@@ -5,7 +5,8 @@ const $ = selector => document.querySelector(selector)
 const input = $('textarea'), search = $('#search'), profile = $('#profile')
 const modes = document.querySelectorAll('[data-mode]')
 let mode = 'brief', current = null, pending = null
-let key, threads = [], examples = []
+const picker = $('#model')
+let model, key, threads = [], examples = []
 
 function save(items = threads) {
   try {
@@ -74,12 +75,12 @@ function render(extra) {
   sidebar()
   for (const b of modes) {
     b.setAttribute('aria-pressed',b.dataset.mode === mode)
-    b.disabled = !!pending && !current
+    b.disabled = model.modes.length === 1 || (!!pending && !current)
   }
   const turns = current?.branches[mode] || []
   $('main').classList.toggle('empty', !turns.length && !extra)
   $('#send').disabled = !!pending
-  profile.disabled = !!current || !!pending
+  profile.disabled = !!model.profile || !!current || !!pending
   input.placeholder = profile.value === 'code' ? 'Ask a coding question' : 'Message Back-Briefing'
   renderTurns($('article'),extra ? [...turns,extra] : turns,mode,send)
 }
@@ -94,9 +95,9 @@ function select(thread, nextMode = thread?.mode || mode) {
   pending?.abort()
   pending = null
   document.body.classList.remove('drawer')
-  mode = nextMode
+  mode = model.modes.includes(nextMode) ? nextMode : model.modes[0]
   current = thread
-  profile.value = thread?.profile || 'writing'
+  profile.value = model.profile || thread?.profile || 'writing'
   setInput('')
   if (thread && !thread.branches[mode]) {
     send(thread.prompt)
@@ -120,7 +121,7 @@ async function send(prompt) {
   render({user:prompt})
   let reply
   try {
-    reply = await api.chat(mode,task,turns,prompt,controller.signal)
+    reply = await api.chat(model.name,mode,task,turns,prompt,controller.signal)
   } catch (error) {
     if (controller.signal.aborted) return
     pending = null
@@ -145,25 +146,49 @@ async function send(prompt) {
   render()
 }
 
-function setup(config) {
-  key = 'backbriefing.v1.' + (config.mock ? 'mock' : 'vllm.' + config.model)
-  $('footer p').textContent = config.mock ? 'Demo mode · Responses are prewritten.' : config.model + ' · AI can make mistakes. Check important details.'
+function selectModel(config, selected) {
+  model = selected
+  key = 'backbriefing.v1.' + (config.mock ? 'mock' : 'vllm.' + model.name)
+  $('footer p').textContent = config.mock ? 'Demo mode · Responses are prewritten.' : model.name + ' · AI can make mistakes. Check important details.'
+  for (const b of modes) {
+    b.hidden = !model.modes.includes(b.dataset.mode)
+    $(`[data-guide="${b.dataset.mode}"]`).hidden = b.hidden
+  }
+  $('.modes').hidden = false
+  $('#mode-history').hidden = model.modes.length === 1
   try {
     threads = JSON.parse(localStorage.getItem(key) || '[]')
   } catch {
     threads = []
   }
-  examples = config.examples.map(item => ({...item,branches:{}}))
+  search.value = ''
+  examples = config.examples.filter(item => !model.profile || item.profile === model.profile)
+    .map(item => ({...item,branches:{}}))
+  $('#samples').querySelectorAll('button').forEach(button => button.remove())
   for (const example of examples) {
     const button = document.createElement('button')
     button.textContent = example.title
     button.onclick = () => { $('#samples').hidden=true; select(example,mode) }
     $('#samples').append(button)
   }
+  const draft = input.value
+  const last = threads[0]
+  mode = 'brief'
+  if (!draft && last && model.modes.includes(last.mode)) select(last)
+  else select(config.mock ? examples[0] : null)
+  if (draft) setInput(draft)
+}
+
+function setup(config) {
+  for (const item of config.models) {
+    picker.add(new Option(item.label || item.name, item.name))
+  }
+  picker.hidden = config.models.length === 1
+  picker.onchange = () => selectModel(config,config.models[picker.selectedIndex])
   $('#plus').disabled = false
   for (const b of modes) {
     b.onclick = () => {
-      if (mode === b.dataset.mode) return
+      if (b.hidden || mode === b.dataset.mode) return
       if (current) {
         select(current,b.dataset.mode)
       } else if (!pending) {
@@ -173,7 +198,7 @@ function setup(config) {
     }
   }
   $('#new').onclick = () => select(null)
-  select(threads[0] || (config.mock ? examples[0] : null))
+  selectModel(config,config.models[0])
 }
 
 $('#open').onclick = () => {

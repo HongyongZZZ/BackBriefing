@@ -33,8 +33,13 @@ nav button[aria-current=true] { background:#eaeaea }
 .avatar { background:#dce6fb; color:#314876; width:33px; height:33px; border-radius:50%; display:grid; place-items:center; font-weight:600 }
 main { min-width:0; flex:1; display:flex; flex-direction:column; position:relative }
 header { min-height:74px; display:flex; align-items:center; justify-content:center; position:relative }
+#model { font-size:15px; font-weight:600; color:inherit; padding:8px; border-color:transparent; max-width:min(280px,100% - 88px); text-overflow:ellipsis; cursor:pointer }
+#model:hover { background:#f5f5f5 }
+header:has(#model:not([hidden])) { justify-content:space-between; padding:0 20px; gap:10px }
+#model:not([hidden]) ~ #help { position:static }
+.modes button:disabled { cursor:default; opacity:1 }
 #open { position:absolute; left:16px }
-.modes { display:flex; background:#f3f3f3; border-radius:30px; padding:4px; gap:2px }
+.modes:not([hidden]) { display:flex; background:#f3f3f3; border-radius:30px; padding:4px; gap:2px }
 .modes button { justify-content:center; padding:8px 17px; border-radius:24px; font-size:14px; font-weight:500; color:#626262; gap:7px; line-height:21px }
 .modes svg,#help svg,summary svg { width:17px; height:17px }
 .modes [aria-pressed=true] { background:#fff; color:#171717; box-shadow:0 1px 4px #0002,0 0 0 1px #00000006; font-weight:600 }
@@ -78,6 +83,9 @@ main.empty article { padding:0 }
 main.empty h1 { margin:0 0 15px; font-size:28px; justify-content:center }
 main.empty header { margin-bottom:auto }
 main.empty footer { margin:0 auto auto }
+@media(min-width:1251px) {
+  .folded header:has(#model:not([hidden])) { padding-left:58px }
+}
 @media(min-width:901px) {
   .folded aside { display:none }
   .folded #open { display:flex }
@@ -90,6 +98,10 @@ main.empty footer { margin:0 auto auto }
 @media(max-width:1180px) {
   #help span { display:none }
   .modes button { padding-inline:10px }
+}
+@media(max-width:1250px) {
+  body header:has(#model:not([hidden])) { flex-direction:column; justify-content:center; padding:8px 0; gap:4px }
+  #model:not([hidden]) ~ #help,header:has(#model:not([hidden])) #open { position:absolute; top:10px }
 }
 @media(max-width:700px) {
   header { min-height:62px }
