@@ -1,0 +1,44 @@
+[project]
+name = "backbriefing"
+version = "0.1.0"
+description = "Model-agnostic base, proactive, and task-brief inference"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "accelerate",
+    "bitsandbytes",
+    "datasets",
+    "huggingface-hub",
+    "litellm",
+    "nltk",
+    "numpy",
+    "openai",
+    "pandas",
+    "peft",
+    "python-dotenv",
+    "rich",
+    "scipy",
+    "tenacity",
+    "tiktoken",
+    "tokenizers",
+    "torch",
+    "tqdm",
+    "trl>0.18",
+    "transformers",
+    "vllm>=0.9",
+    "wandb",
+]
+
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.package-data]
+"backbriefing" = [
+  "prompts/*.txt",
+  "prompts/backbriefing/*.txt",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["backbriefing*"]
