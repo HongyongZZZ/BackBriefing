@@ -112,20 +112,36 @@ python -m scripts.engine.filter_training_data \
   --dataset_name medium
 ```
 
-### 3. Fine-tune with ms-swift
+### 3. Set up the training environment
 
-The Llama training scripts use eight GPUs, DeepSpeed, and FlashAttention. SFT also requires Liger Kernel.
+Create a separate environment for fine-tuning with [ms-swift](https://github.com/modelscope/ms-swift).
 
 ```bash
 conda create -y -n backbriefing_train python=3.10
 conda activate backbriefing_train
 python -m pip install -r requirements.txt
-python -m pip install ms-swift
+python -m pip install ms-swift tensorboard liger-kernel
+python -m pip install flash-attn --no-build-isolation
 ```
 
+### 4. Configure the training scripts
+
+Adjust the settings in the [SFT script](scripts/train/run_llama_sft.sh) or [DPO script](scripts/train/run_llama_dpo.sh) to match your setup.
+
+### 5. Launch training
+
+Choose a training method using the data prepared in step 2.
+
+**Supervised fine-tuning (SFT)**
+
 ```bash
-MODEL_PATH=/path/to/llama-checkpoint bash scripts/train/run_llama_sft.sh
-MODEL_PATH=/path/to/llama-checkpoint bash scripts/train/run_llama_dpo.sh
+DATASET_PATH=data/training/medium/sft.jsonl bash scripts/train/run_llama_sft.sh
+```
+
+**Direct preference optimization (DPO)**
+
+```bash
+DATASET_PATH=data/training/medium/dpo.jsonl bash scripts/train/run_llama_dpo.sh
 ```
 
 ## 🙏 Acknowledgments
@@ -137,13 +153,15 @@ We thank the teams behind the open-source projects we build on.
 
 ## 📜 Citation
 
+We will add the arXiv ID and link once they are available.
+
 ```bibtex
-@inproceedings{zeng2027backbriefing,
-  title     = {Less Effort, More Gains: {Back-Briefing} for Efficient Human--{AI} Collaboration},
+@misc{zengBackBriefing,
+  title     = {Less Effort, More Gains: {Back-Briefing} for Efficient Human-{AI} Collaboration},
   author    = {Zeng, Hongyong and Wang, Ante and Wang, Yaoxiang and Lin, Yujie
                and Liu, Jingyao and Tu, Hongyao and Wong, Derek F. and Su, Jinsong
                and Yang, Shuangyuan},
-  booktitle = {AAAI Conference on Artificial Intelligence},
-  year      = {2027}
+  archivePrefix = {arXiv},
+  note          = {Preprint}
 }
 ```
