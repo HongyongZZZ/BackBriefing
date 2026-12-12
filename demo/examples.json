@@ -1,0 +1,56 @@
+[
+  {
+    "title": "Journal club invitation",
+    "prompt": "Write a friendly email inviting my lab mates to a journal club on human–AI collaboration this Friday at 3 pm. Keep it under 120 words.",
+    "progress": "The draft opens with a familiar problem for researchers who use AI to edit their writing.",
+    "checks": [
+      "The invitation addresses the lab and gives the time as Friday at 3 pm.",
+      "It introduces human–AI collaboration through an editing example.",
+      "The tone is informal and the email stays under 120 words."
+    ],
+    "next": "Replace [TBD] with a room number or meeting link before sending.",
+    "question": "Where will the journal club meet?",
+    "detail": "Room A301",
+    "answer": "Subject line — Journal club this Friday at 3 pm\n\nHi everyone,\n\nEver spent longer checking an AI edit than you would have spent rewriting the paragraph yourself?\n\nJoin us this Friday at 3 pm for a journal club on human–AI collaboration. We’ll discuss a paper on how to make it easier to check an assistant’s work. Bring an example of a time AI saved you a few minutes or cost you an afternoon.\n\nWe’ll meet in {detail}.\n\nSee you Friday!"
+  },
+  {
+    "title": "Remove duplicates in Python",
+    "prompt": "Write a Python function that removes duplicate integers from a list while preserving their original order. Include an example.",
+    "progress": "The function keeps the first occurrence of each integer. The example shows how repeated values are handled.",
+    "checks": [
+      "Each integer appears once, in the order it first appeared.",
+      "The function returns a new list and leaves the input unchanged."
+    ],
+    "next": "Try an empty list. The expected result is [].",
+    "question": "What should I call the function?",
+    "detail": "unique",
+    "profile": "code",
+    "answer": "```python\ndef {detail}(items):\n    return list(dict.fromkeys(items))\n\nprint({detail}([3, 1, 3, 2, 1]))  # [3, 1, 2]\n```\n\nDictionary keys preserve insertion order. Repeated values keep their original position."
+  },
+  {
+    "title": "AI writing workshop",
+    "prompt": "Write a short announcement for a hands-on AI writing workshop for university students. Make beginners feel welcome.",
+    "progress": "The announcement invites students to bring a paragraph they want to improve.",
+    "checks": [
+      "Students need no prior experience with AI tools.",
+      "Participants will outline a piece, revise it and compare both versions."
+    ],
+    "next": "Add the registration details before posting.",
+    "question": "How should students register?",
+    "detail": "Sign up through the student portal.",
+    "answer": "Stuck on a paragraph? Bring it to our AI writing workshop.\n\nAll students are welcome, even if you’ve never used an AI tool. We’ll sketch an outline, try a rewrite and compare it with your original. You’ll decide which edits make your point clearer and which parts sound better in your own words.\n\n{detail}"
+  },
+  {
+    "title": "Book club agenda",
+    "prompt": "Plan a 30-minute book club meeting with plenty of time for discussion.",
+    "progress": "The agenda sets aside two thirds of the meeting for discussion.",
+    "checks": [
+      "The three activities take 30 minutes in total.",
+      "Everyone can share a passage during the 20-minute discussion."
+    ],
+    "next": "Ask each reader to bring one passage they would like to discuss.",
+    "question": "Which aspect of the book should the group focus on?",
+    "detail": "the characters’ choices",
+    "answer": "**First 5 minutes — Opening**\nRead a short passage and explain where it fits in the book.\n\n**Next 20 minutes — Discussion**\nFocus on {detail}. Ask each reader to share a passage and explain why it stood out. Invite others to offer a different interpretation.\n\n**Final 5 minutes — Wrap-up**\nAsk everyone to name one comment that changed how they read the book."
+  }
+]
