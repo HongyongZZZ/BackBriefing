@@ -149,7 +149,7 @@ async function send(prompt) {
 function selectModel(config, selected) {
   model = selected
   key = 'backbriefing.v1.' + (config.mock ? 'mock' : 'vllm.' + model.name)
-  $('footer p').textContent = config.mock ? 'Demo mode · Responses are prewritten.' : model.name + ' · AI can make mistakes. Check important details.'
+  $('footer p').textContent = config.mock ? 'Demo mode · Responses are prewritten.' : 'AI can make mistakes. Check important details.'
   for (const b of modes) {
     b.hidden = !model.modes.includes(b.dataset.mode)
     $(`[data-guide="${b.dataset.mode}"]`).hidden = b.hidden
