@@ -155,15 +155,16 @@ We thank the teams behind the open-source projects we build on.
 
 ## 📜 Citation
 
-We will add the arXiv ID and link once they are available.
-
 ```bibtex
-@misc{zengBackBriefing,
-  title     = {Less Effort, More Gains: {Back-Briefing} for Efficient Human-{AI} Collaboration},
-  author    = {Zeng, Hongyong and Wang, Ante and Wang, Yaoxiang and Lin, Yujie
-               and Liu, Jingyao and Tu, Hongyao and Wong, Derek F. and Su, Jinsong
-               and Yang, Shuangyuan},
+@misc{zeng2026effortgainsbackbriefingefficient,
+  title         = {Less Effort, More Gains: {Back-Briefing} for Efficient Human-{AI} Collaboration},
+  author        = {Zeng, Hongyong and Wang, Ante and Wang, Yaoxiang and Lin, Yujie
+                   and Liu, Jingyao and Tu, Hongyao and Wong, Derek F. and Su, Jinsong
+                   and Yang, Shuangyuan},
+  year          = {2026},
+  eprint        = {2612.18539},
   archivePrefix = {arXiv},
-  note          = {Preprint}
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2612.18539}
 }
 ```
